@@ -14,6 +14,6 @@
 
 我不保证每篇都是标准答案。写下来的，都是我当下亲手验证过、真心相信过的；写错了会改，想法变了也会回来更新。如果恰好对你有用，那就太好了。
 
-这个站用 [Astro](https://astro.build/) 和 [Fuwari](https://github.com/saicaca/fuwari) 主题搭建，放在 GitHub Pages 上。横幅、头像和图标都是为它专门画的，你可以在首页看到那块带着小树的浮石。想找我聊聊，可以去 [GitHub](https://github.com/Black-S-YLL)。
+这个站用 [Astro](https://astro.build/) 和 [Fuwari](https://github.com/saicaca/fuwari) 主题搭建，放在 GitHub Pages 上。横幅、头像和图标都是为它重新画的，你可以在首页看到那块悬在数据网格上的发光浮石。想找我聊聊，可以去 [GitHub](https://github.com/Black-S-YLL)。
 
 > 石而能浮，记而能久。

@@ -2,6 +2,7 @@
 import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
+import "@fontsource-variable/jetbrains-mono";
 
 // Global styles are imported explicitly. main.css + markdown.css share one
 // PostCSS entry (global.css) so Tailwind's @apply sees the component classes.
@@ -16,13 +17,10 @@ import "../styles/photoswipe.css";
 import ConfigCarrier from "@components/ConfigCarrier.astro";
 import { profileConfig, siteConfig } from "@/config";
 import {
-	AUTO_MODE,
 	BANNER_HEIGHT,
 	BANNER_HEIGHT_EXTEND,
 	BANNER_HEIGHT_HOME,
 	DARK_MODE,
-	DEFAULT_THEME,
-	LIGHT_MODE,
 	PAGE_WIDTH,
 } from "../constants/constants";
 import { defaultFavicons } from "../constants/icon";
@@ -125,28 +123,11 @@ const bannerOffset =
 			/>
 		))}
 
-		<!-- Set the theme before the page is rendered to avoid a flash -->
-		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, PAGE_WIDTH, configHue}}>
-			// Load the theme from local storage
-			const theme = localStorage.getItem('theme') || DEFAULT_THEME;
-			switch (theme) {
-				case LIGHT_MODE:
-					document.documentElement.classList.remove('dark');
-					break
-				case DARK_MODE:
-					document.documentElement.classList.add('dark');
-					break
-				case AUTO_MODE:
-					if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-						document.documentElement.classList.add('dark');
-					} else {
-						document.documentElement.classList.remove('dark');
-					}
-			}
-
-			// Load the hue from local storage
-			const hue = localStorage.getItem('hue') || configHue;
-			document.documentElement.style.setProperty('--hue', hue);
+		<!-- The redesign is a single dark holographic theme: lock it before first paint. -->
+		<script is:inline define:vars={{DARK_MODE, BANNER_HEIGHT_EXTEND, PAGE_WIDTH, configHue}}>
+			document.documentElement.classList.add('dark');
+			localStorage.setItem('theme', DARK_MODE);
+			document.documentElement.style.setProperty('--hue', configHue);
 
 			// calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
 			let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
@@ -212,15 +193,28 @@ const bannerOffset =
 /*
  * 浮石记 artwork adaptation
  * The illustration is authored at 2400x1350 and contains the lettering, so the crop matters.
- * - Home, desktop: wide/short viewports would otherwise slide the title under the navbar;
- *   nudging the vertical object-position keeps the full title visible at 1366x768 and 1920x1080.
+ * - Home, desktop: wide/short viewports would otherwise slide the HUD eyebrow and wordmark
+ *   under the navbar; tuning the inner <img> vertical object-position keeps both visible
+ *   from 1366x768 through 4K. (ImageWrapper sets an inline object-position, hence !important.)
  * - Home, phones/tablets: show the full illustration as a proper hero instead of Fuwari's
  *   default shallow strip, and push the content panel below it.
  * Sub-pages use the text-free decorative variant (siteConfig.banner.plainSrc) instead.
  */
-@media (min-width: 1024px) and (min-aspect-ratio: 8/5) {
-	.enable-banner.home-page #banner {
-		object-position: 50% 32% !important;
+@media (min-width: 1024px) and (max-width: 1400px) and (min-aspect-ratio: 8/5) {
+	.enable-banner.home-page #banner img {
+		object-position: 50% 30% !important;
+	}
+}
+
+@media (min-width: 1401px) and (max-width: 2199px) and (min-aspect-ratio: 8/5) {
+	.enable-banner.home-page #banner img {
+		object-position: 50% 34% !important;
+	}
+}
+
+@media (min-width: 2200px) and (min-aspect-ratio: 8/5) {
+	.enable-banner.home-page #banner img {
+		object-position: 50% 40% !important;
 	}
 }
 

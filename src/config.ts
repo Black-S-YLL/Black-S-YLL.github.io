@@ -12,17 +12,17 @@ export const siteConfig: SiteConfig = {
 	subtitle: "记录折腾、工具和想明白的事",
 	lang: "zh_CN", // Language code, e.g. 'en', 'zh_CN', 'ja', etc.
 	themeColor: {
-		hue: 208, // Dawn-sky blue, picked to match the site illustration
-		fixed: false, // Keep the Fuwari theme colour picker available to visitors
+		hue: 195, // Electric cyan, tuned for the deep-space grid identity
+		fixed: true, // One deliberate palette: the theme is a dark holographic HUD
 	},
 	banner: {
 		enable: true,
-		src: "/banner.jpg", // Original homepage hero artwork created for 浮石记
-		plainSrc: "/banner-plain.jpg", // Decorative-only variant for sub-pages
+		src: "/banner.jpg", // Original homepage hero: floating crystal over a grid horizon
+		plainSrc: "/banner-plain.jpg", // Text-free beacon scene for sub-pages
 		position: "center",
 		credit: {
 			enable: false,
-			text: "浮石记原创插画",
+			text: "浮石记原创视觉",
 			url: "",
 		},
 	},
@@ -49,9 +49,9 @@ export const navBarConfig: NavBarConfig = {
 };
 
 export const profileConfig: ProfileConfig = {
-	avatar: "assets/images/avatar.png", // Original artwork created for 浮石记
+	avatar: "assets/images/avatar.png", // Original crystal emblem created for 浮石记
 	name: "浮石记",
-	bio: "一块会漂浮的石头，记录折腾、工具和想明白的事。",
+	bio: "一块浮在数据网格上的石头，记录折腾、工具和想明白的事。",
 	links: [
 		{
 			name: "GitHub",
