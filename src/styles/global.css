@@ -1,0 +1,9 @@
+/*
+ * Single PostCSS entry for stylesheets that share Tailwind component classes.
+ * markdown.css uses @apply with .link and .btn-regular-dark from main.css, so both
+ * must be inlined into the same PostCSS pipeline (postcss-import runs before Tailwind).
+ * Keeping them as separate JS-imported CSS modules lets Vite process them
+ * concurrently/out of order, which makes clean builds fail intermittently.
+ */
+@import "./main.css";
+@import "./markdown.css";
