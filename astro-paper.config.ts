@@ -2,7 +2,7 @@ import { defineAstroPaperConfig } from "./src/types/config";
 
 export default defineAstroPaperConfig({
   site: {
-    url: "https://black-s-yll.github.io/",
+    url: "https://blog.black-s.top/",
     title: "黑石笔记",
     description: "关于工程实践、记忆系统与自动化工具的独立技术笔记。",
     author: "磊总",
