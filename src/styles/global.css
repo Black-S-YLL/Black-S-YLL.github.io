@@ -634,7 +634,7 @@ html[data-theme="dark"] .avatar { background: #e2e8f0; color: #0b1220; box-shado
    ============================================================ */
 .note-card {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(300px, 0.88fr);
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
