@@ -1,0 +1,33 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { toTransitionName } from "@/utils/toTransitionName";
+import Datetime from "./Datetime.astro";
+
+type Props = {
+  variant?: "h2" | "h3";
+} & CollectionEntry<"posts">;
+
+const { variant: Heading = "h2", id, data, filePath } = Astro.props;
+const { title, description, category, readingTime, tags } = data;
+const href = getPostUrl(id, filePath, Astro.currentLocale);
+---
+
+<li class="note-row">
+  <a href={href} class="note-row-link">
+    <div class="note-row-top">
+      <span class="category-text">{category}</span>
+      <span class="sep"></span>
+      <Datetime pubDatetime={data.pubDatetime} modDatetime={data.modDatetime} />
+      {readingTime && (<><span class="sep"></span><span>{readingTime} 分钟</span></>)}
+    </div>
+    <Heading class="note-row-title" transition:name={toTransitionName(id)}>
+      <span>{title}</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </Heading>
+    <p class="note-row-desc">{description}</p>
+    {tags && tags.length > 0 && (
+      <div class="note-row-tags">{tags.slice(0, 4).map(tag => <span>{tag}</span>)}</div>
+    )}
+  </a>
+</li>

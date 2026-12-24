@@ -1,0 +1,255 @@
+---
+import { getCollection, getEntry, render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Datetime from "@/components/Datetime.astro";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { slugifyStr } from "@/utils/slugify";
+import config from "@/config";
+
+const home = await getEntry("pages", "home");
+if (!home) throw new Error("Missing src/content/pages/home.md");
+const homeData = home.data;
+const { Content: NowContent } = await render(home);
+
+const allPosts = await getCollection("posts");
+const sortedPosts = getSortedPosts(allPosts);
+const featured = sortedPosts.find(post => post.data.featured) ?? sortedPosts[0];
+const recentPosts = sortedPosts.filter(post => post.id !== featured?.id);
+const locale = config.site.lang;
+const urlFor = (post: (typeof sortedPosts)[number]) =>
+  getPostUrl(post.id, post.filePath, locale);
+const arrow = "M5 12h14M13 6l6 6-6 6";
+
+function toneFor(line: string) {
+  if (line.startsWith("$")) return "tone-cmd";
+  if (line === "---") return "tone-rule";
+  if (line.startsWith("## ")) return "tone-heading";
+  if (line.startsWith("> ")) return "tone-quote";
+  if (line.startsWith("+ ")) return "tone-good";
+  if (line.startsWith("- ")) return "tone-bad";
+  if (/^[a-z_]+:/.test(line)) return "tone-key";
+  if (line.startsWith("#")) return "tone-muted";
+  return "tone-metric";
+}
+---
+
+<Layout title={`${homeData.title} · 工程笔记`} description={homeData.description}>
+  <Header />
+  <main id="main-content" class="home-main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>{homeData.eyebrow}</span>
+            <span class="eyebrow-slash" aria-hidden="true">/</span>
+            <span class="eyebrow-accent">工程实践</span>
+          </p>
+          <h1 id="hero-title" class="hero-title">
+            {(homeData.headline ?? homeData.title).split("\n").map(line => <span>{line}</span>)}
+          </h1>
+          <p class="hero-lede">{homeData.lede}</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href={featured ? urlFor(featured) : "/posts/"}>
+              {homeData.primaryCta}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={arrow}></path></svg>
+            </a>
+            <a class="btn btn-secondary" href="/posts/">{homeData.secondaryCta}</a>
+          </div>
+          <div class="hero-facts" aria-label="站点概览">
+            <span><b>{allPosts.length}</b> 篇笔记</span>
+            <span>数据与结论同页</span>
+            <span><b>Markdown</b> 原生书写</span>
+          </div>
+        </div>
+
+        <div class="hero-panel" aria-label="最新实验摘要终端">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="terminal-file">{homeData.terminalTitle}</span>
+              <span class="terminal-lang">MARKDOWN</span>
+            </div>
+            <div class="terminal-body">
+              {(homeData.terminalLines ?? []).map(line => (
+                <span class:list={["terminal-line", toneFor(line)]}>{line}</span>
+              ))}
+            </div>
+            <div class="terminal-status">
+              <span class="live">READ-ONLY SNAPSHOT</span>
+              <span class="spacer"></span>
+              <span>n = 30 · holdout</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {
+      featured && (
+        <section class="section" aria-labelledby="featured-title">
+          <div class="shell">
+            <div class="section-head">
+              <div>
+                <div class="section-eyebrow"><span class="section-index">01</span> FEATURED EXPERIMENT</div>
+                <h2 id="featured-title" class="section-title">最近一次实验</h2>
+              </div>
+              <a class="section-link" href="/posts/">
+                全部笔记
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={arrow}></path></svg>
+              </a>
+            </div>
+
+            <article class="featured-card">
+              <div class="featured-copy">
+                <div class="card-kicker">
+                  <span class="category-pill">{featured.data.category}</span>
+                  <Datetime pubDatetime={featured.data.pubDatetime} />
+                  <span class="dot" aria-hidden="true"></span>
+                  <span>{featured.data.readingTime ?? 14} 分钟</span>
+                </div>
+                <h3 class="featured-title"><a href={urlFor(featured)}>{featured.data.title}</a></h3>
+                <p class="featured-excerpt">{featured.data.description}</p>
+                <ul class="tag-row" aria-label="标签">
+                  {featured.data.tags.map(tag => (
+                    <li><a class="tag-link" href={`/tags/${slugifyStr(tag)}/`}><span class="hash">#</span>{tag}</a></li>
+                  ))}
+                </ul>
+                <div class="card-footer">
+                  <span class="avatar" aria-hidden="true">磊</span>
+                  <span class="meta-name">{featured.data.author}</span>
+                  <span class="meta-sep" aria-hidden="true"></span>
+                  <span class="meta-text">主笔 · 维护者</span>
+                  <a class="read-link" href={urlFor(featured)}>
+                    阅读实验记录
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={arrow}></path></svg>
+                  </a>
+                </div>
+              </div>
+
+              <div class="bench-panel" role="img" aria-label="独立确认集，每题 30 题。原混合检索 recall@1 为 19/30，即 63.3%；高置信门控候选为 17/30，即 56.7%。原方案前三命中 26/30，候选 24/30。候选被否决并回滚。">
+                <div class="bench-head">
+                  <span class="bench-label">EVAL SNAPSHOT / HOLDOUT</span>
+                  <span class="bench-status">已回滚</span>
+                </div>
+                <div class="bench-metric">
+                  <strong>63.3% → 56.7%</strong>
+                  <span>recall@1</span>
+                </div>
+                <div class="bench-bars" aria-hidden="true">
+                  <div class="bench-row">
+                    <span class="bench-name">原混合检索</span>
+                    <span class="bench-track"><span class="bench-fill is-original"></span></span>
+                    <span class="bench-val">19/30</span>
+                  </div>
+                  <div class="bench-row">
+                    <span class="bench-name">高置信门控</span>
+                    <span class="bench-track"><span class="bench-fill is-candidate"></span></span>
+                    <span class="bench-val">17/30</span>
+                  </div>
+                </div>
+                <div class="bench-recall3" aria-hidden="true">
+                  <span>前三命中</span>
+                  <b>26/30 → 24/30</b>
+                  <span>独立确认集 · n=30 · 仅测一次</span>
+                </div>
+                <div class="bench-decision">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m9 9 6 6M15 9l-6 6"></path></svg>
+                  <span><b>否决候选，维持回滚。</b> 延迟几乎减半，质量却在确认集上倒退。</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      recentPosts.length > 0 && (
+        <section class="section section-tight" aria-labelledby="notes-title">
+          <div class="shell">
+            <div class="section-head">
+              <div>
+                <div class="section-eyebrow"><span class="section-index">02</span> LATEST NOTES</div>
+                <h2 id="notes-title" class="section-title">最新笔记</h2>
+              </div>
+              <a class="section-link" href="/posts/">
+                查看全部文章
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={arrow}></path></svg>
+              </a>
+            </div>
+
+            {recentPosts.slice(0, 1).map(post => (
+              <article class="note-card">
+                <div class="note-copy">
+                  <div class="card-kicker">
+                    <span class="category-pill">{post.data.category}</span>
+                    <Datetime pubDatetime={post.data.pubDatetime} />
+                    <span class="dot" aria-hidden="true"></span>
+                    <span>{post.data.readingTime ?? 3} 分钟</span>
+                  </div>
+                  <h3 class="note-title"><a href={urlFor(post)}>{post.data.title}</a></h3>
+                  <p class="note-excerpt">{post.data.description}</p>
+                  <ul class="tag-row" aria-label="标签">
+                    {post.data.tags.map(tag => (
+                      <li><a class="tag-link" href={`/tags/${slugifyStr(tag)}/`}><span class="hash">#</span>{tag}</a></li>
+                    ))}
+                  </ul>
+                  <div class="card-footer">
+                    <span class="avatar" aria-hidden="true">磊</span>
+                    <span class="meta-name">{post.data.author}</span>
+                    <span class="meta-sep" aria-hidden="true"></span>
+                    <span class="meta-text">主笔 · 维护者</span>
+                    <a class="read-link" href={urlFor(post)}>
+                      打开日志
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={arrow}></path></svg>
+                    </a>
+                  </div>
+                </div>
+                <div class="source-panel" aria-hidden="true">
+                  <div class="source-bar">
+                    <span class="source-dots"><i></i><i></i><i></i></span>
+                    <span class="source-file">posts/heishi-notes-opening.md</span>
+                    <span class="source-kind">MARKDOWN</span>
+                  </div>
+                  <pre class="source-code"><span class="md-rule">---</span>
+<span class="md-key">title:</span> "黑石笔记，开张了"
+<span class="md-key">date:</span> 2026-12-24
+<span class="md-key">category:</span> 随笔
+<span class="md-rule">---</span>
+
+<span class="md-heading">## 为什么叫黑石笔记</span>
+
+<span class="md-quote">黑石不发光，也不喧哗。</span>
+<span class="md-quote">它像墨，像砚台。</span>
+
+写折腾，写工程细节，
+写终于<span class="md-code">**想明白的事**</span>。</pre>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="section now-section" aria-labelledby="now-title">
+      <div class="shell">
+        <div class="now-card">
+          <div class="now-head">
+            <div class="section-eyebrow"><span class="section-index">03</span> NOW</div>
+            <h2 id="now-title" class="now-title">{homeData.nowTitle ?? "现在"}</h2>
+            <div class="now-updated">{homeData.nowUpdated}</div>
+          </div>
+          <div class="now-content">
+            <NowContent />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>

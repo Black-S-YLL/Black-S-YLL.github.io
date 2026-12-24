@@ -1,0 +1,39 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Card from "@/components/Card.astro";
+import Footer from "@/components/Footer.astro";
+import Pagination from "@/components/Pagination.astro";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import config from "@/config";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = await getCollection("posts", ({ data }) => !data.draft);
+  return paginate(getSortedPosts(posts), { pageSize: config.posts.perPage });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+
+<Layout title={`全部笔记 | ${config.site.title}`} description="黑石笔记的全部文章：工程实践、记忆系统与自我迭代。">
+  <Header />
+  <main id="main-content" class="page-shell">
+    <header class="page-head">
+      <p class="page-eyebrow">WRITING / 全部笔记</p>
+      <h1 class="page-title">文章归档</h1>
+      <p class="page-desc">把写过的字按时间收好，新的在前。目前共 {page.total} 篇文章。</p>
+      <div class="page-head-rule"></div>
+    </header>
+    {page.data.length ? (
+      <ul class="notes-list">
+        {page.data.map(post => <Card {...post} />)}
+      </ul>
+    ) : (
+      <p class="empty-state">还没有笔记，先留一页空白。</p>
+    )}
+    <Pagination {page} />
+  </main>
+  <Footer />
+</Layout>

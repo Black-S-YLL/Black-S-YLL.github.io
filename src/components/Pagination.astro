@@ -1,0 +1,29 @@
+---
+import type { Page } from "astro";
+import type { CollectionEntry } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import config from "@/config";
+
+interface Props {
+  page: Page<CollectionEntry<"posts">>;
+}
+const { page } = Astro.props;
+const locale = Astro.currentLocale ?? config.site.lang;
+const total = page.lastPage;
+const current = page.currentPage;
+const urlFor = (p: number) => getRelativeLocaleUrl(locale, p === 1 ? "posts/" : `posts/${p}/`);
+const pages = Array.from({ length: total }, (_, i) => i + 1).filter(p => p === 1 || p === total || Math.abs(p - current) <= 1);
+let prev: number | null = null;
+---
+
+{total > 1 && (
+  <nav class="pagination" aria-label="分页">
+    {page.url.prev ? <a href={urlFor(Math.max(1, current - 1))} aria-label="上一页">← 上一页</a> : <span class="is-disabled">← 上一页</span>}
+    {pages.map(p => {
+      const gap = prev !== null && p - prev > 1;
+      prev = p;
+      return <>{gap && <span class="is-disabled">…</span>}{p === current ? <span class="is-current" aria-current="page">{p}</span> : <a href={urlFor(p)}>{p}</a>}</>;
+    })}
+    {page.url.next ? <a href={urlFor(Math.min(total, current + 1))} aria-label="下一页">下一页 →</a> : <span class="is-disabled">下一页 →</span>}
+  </nav>
+)}

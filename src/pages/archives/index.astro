@@ -1,0 +1,50 @@
+---
+import { getCollection } from "astro:content";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Card from "@/components/Card.astro";
+import Footer from "@/components/Footer.astro";
+import { postFilter } from "@/utils/postFilter";
+import { resolveTimezone } from "@/utils/resolveTimezone";
+import { getPostsByGroupCondition } from "./_utils/getPostsByGroupCondition";
+import config from "@/config";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+const posts = (await getCollection("posts")).filter(postFilter);
+const publishDate = (post: (typeof posts)[number]) =>
+  dayjs(post.data.pubDatetime).tz(resolveTimezone(post.data.timezone ?? config.site.timezone));
+const byYear = getPostsByGroupCondition(posts, post => publishDate(post).year());
+const total = posts.length;
+---
+
+<Layout title={`归档 | ${config.site.title}`} description="黑石笔记按时间归档：所有写过的事，都留在这里。">
+  <Header />
+  <main id="main-content" class="page-shell">
+    <header class="page-head">
+      <p class="page-eyebrow">ARCHIVE / 时间线</p>
+      <h1 class="page-title">归档</h1>
+      <p class="page-desc">按时间收好的全部笔记，共 {total} 篇。写得慢一点，但每一篇都算数。</p>
+      <div class="page-head-rule"></div>
+    </header>
+    {Object.entries(byYear)
+      .sort(([a], [b]) => Number(b) - Number(a))
+      .map(([year, yearPosts]) => (
+        <section class="archive-year">
+          <header class="archive-year-head">
+            <h2>{year}</h2>
+            <span>{yearPosts.length} 篇笔记</span>
+          </header>
+          <ul class="notes-list">
+            {[...yearPosts].sort((a, b) => publishDate(b).valueOf() - publishDate(a).valueOf()).map(post => <Card {...post} />)}
+          </ul>
+        </section>
+      ))}
+    {!total && <p class="empty-state">还未写下第一篇。</p>}
+  </main>
+  <Footer />
+</Layout>

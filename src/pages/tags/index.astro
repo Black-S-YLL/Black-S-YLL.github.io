@@ -1,0 +1,38 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Tag from "@/components/Tag.astro";
+import { getUniqueTags } from "@/utils/getUniqueTags";
+import config from "@/config";
+
+const posts = await getCollection("posts", ({ data }) => !data.draft);
+const counts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+}
+const tags = getUniqueTags(posts)
+  .map(t => ({ ...t, count: counts.get(t.tagName) ?? 0 }))
+  .sort((a, b) => b.count - a.count || a.tagName.localeCompare(b.tagName, "zh-CN"));
+---
+
+<Layout title={`标签 | ${config.site.title}`} description="按标签浏览黑石笔记。">
+  <Header />
+  <main id="main-content" class="page-shell">
+    <header class="page-head">
+      <p class="page-eyebrow">INDEX / 标签</p>
+      <h1 class="page-title">标签</h1>
+      <p class="page-desc">散落在不同笔记里的线索，顺着标签读下去。共 {tags.length} 个标签，{posts.length} 篇笔记。</p>
+      <div class="page-head-rule"></div>
+    </header>
+    {tags.length ? (
+      <ul class="tag-cloud">
+        {tags.map(({ tag, tagName, count }) => <Tag {tag} {tagName} {count} size="lg" />)}
+      </ul>
+    ) : (
+      <p class="empty-state">还没有标签。</p>
+    )}
+  </main>
+  <Footer />
+</Layout>

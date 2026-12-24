@@ -1,42 +1,63 @@
-# 浮石记
+# 黑石笔记
 
-> 一块会漂浮的石头，记录折腾、工具和想明白的事。
+一个关于工程实践、记忆系统与自动化工具的独立技术笔记。只写亲手验证过的经验，把过程与结论留在纸面。
 
-磊总的个人博客，线上地址：<https://black-s-yll.github.io/>
+线上地址：<https://black-s-yll.github.io/>
 
-「浮石记」的名字取自「浮石」与 Fuwari 的「轻轻飘起」：石头不一定只能沉在河底，给它一点风、一点云，它也能浮起来。
+## 技术栈
 
-## 这个站点有什么
+- Astro 7 + AstroPaper 7 的工程笔记视觉与页面层
+- Markdown / MDX 静态渲染，构建时生成目录、RSS 与站内搜索索引
+- Pagefind 本地全文搜索
+- GitHub Actions 自动构建并部署到 GitHub Pages
 
-- **主题**：基于 [Astro](https://astro.build) 与 [Fuwari](https://github.com/saicaca/fuwari) 的个人博客，在 Fuwari 之上定制「深空浮石」科技皮肤：曜黑深蓝底、电光青强调色、细网格底纹与 HUD 取景框细节；全站简体中文，默认暗色，完整响应式布局。
-- **原创视觉**：冰蓝字标主视觉、青紫发光晶体头像、Open Graph 分享图、整站数字晶体 favicon 与实际站点图标，全部为「浮石记」单独绘制。
-- **首页 Hero**：2400×1350 定制主插画，宽屏分段校准裁切，保证 HUD 眉题、中文标题与标语不被导航栏遮挡；手机端完整展示标题、标语、晶体与透视网格。关于、归档、文章页使用无字装饰版主视觉，切换页面时自动更新。
-- **文章**：使用 Markdown / MDX 写作，内置 Pagefind 全站搜索、RSS、Sitemap、标签与归档。
-- **部署**：推送到 `main` 后由 GitHub Actions 自动构建并发布到 GitHub Pages。
+## 目录
+
+```text
+src/
+  content/posts/       文章，Markdown 源文件
+  content/pages/       首页与关于页文案
+  components/          品牌标记、导航、文章卡片、页脚、统计面板等
+  layouts/             页面骨架、元信息、浅深色主题
+  pages/               首页、文章、归档、标签、搜索、RSS、404
+  styles/global.css    纸面网格、排版、代码块、表格与响应式样式
+public/                站点图标、社交分享图等静态资产
+docs/                  项目交接与历史视觉源文件
+```
 
 ## 本地开发
 
-需要 Node.js 22+ 与 pnpm 9+。
+需要 Node.js 22.23.4 或更新版本，以及 pnpm 11。
 
 ```bash
-pnpm install
-pnpm dev       # 本地开发 http://localhost:4321
-pnpm build     # 生成静态站点并建立 Pagefind 索引，输出到 dist/
-pnpm preview   # 预览构建结果
-pnpm new-post  # 新建文章
+pnpm install --frozen-lockfile
+pnpm run dev
+pnpm run build
 ```
 
-## 目录导览
+`pnpm run build` 依次执行 Astro 类型检查、静态页面构建、Pagefind 索引和索引资产复制，产物在 `dist/`。
 
-- `src/config.ts`：站点信息、导航、个人资料、主视觉路径、固定主题色（色相 195）等。
-- `src/content/posts/`：博客文章。
-- `src/layouts/Layout.astro`：全站骨架、固定暗色主题脚本、主视觉与移动端 Hero 适配及 Swup 切页逻辑。
-- `src/layouts/MainGridLayout.astro`：页面网格与主视觉容器。
-- `src/styles/tech.css`：科技皮肤全部设计令牌、玻璃 HUD 卡片、导航、搜索、文章、归档、分页与页脚样式。
-- `public/`：主视觉 `banner.jpg`、子页装饰图 `banner-plain.jpg`、分享图 `og-image.jpg` 与 `favicon/`。
-- `src/assets/images/avatar.png`：站点头像。
-- `.github/workflows/`：构建与 GitHub Pages 部署。
+## 写一篇文章
 
-## 致谢
+在 `src/content/posts/` 新增 `.md` 文件，文件名就是文章路径 `/posts/<文件名>/`。原生 frontmatter：
 
-界面基于 [saicaca/fuwari](https://github.com/saicaca/fuwari)，遵循 [MIT License](LICENSE)。主题原有的多语言说明保留在 [`docs/`](docs/README.zh-CN.md)。
+```yaml
+---
+title: "标题"
+pubDatetime: 2026-12-24T00:30:00+08:00
+category: "记忆库"
+description: "摘要"
+tags: ["记忆库", "工程实践"]
+# 可选：featured、displayTitle、readingTime、draft
+---
+```
+
+内容集合也兼容每日发布通道的格式：`published: YYYY-MM-DD`、`description`、`tags: []`、`category`、`draft: false`。两种格式都会在构建时生成到相同的文章路径。`displayTitle` 可用换行控制长标题的版面节奏。
+
+## 设计
+
+浅色是带细网格的冷白工程纸，深色是墨蓝底色；强调色只保留工程蓝与青绿。首页左侧陈述，右侧是从真实实验数据生成的只读 Markdown 快照。正文使用舒展的无衬线排版，标题、表格和代码块全部来自 Markdown。
+
+## 致谢与许可
+
+主题骨架来自 [AstroPaper](https://github.com/satnaing/astro-paper)，遵循 MIT License，原始版权声明保留在 [LICENSE](LICENSE)。黑石笔记的页面结构、视觉样式、统计面板、图标、分享图与内容是本站自有实现。

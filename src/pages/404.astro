@@ -1,0 +1,25 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import config from "@/config";
+const locale = Astro.currentLocale ?? config.site.lang;
+---
+
+<Layout title={`这里还没有笔记 | ${config.site.title}`} description="404：这一页还没有写下。">
+  <Header />
+  <main id="main-content" class="page-shell not-found">
+    <div class="not-found-card">
+      <p class="page-eyebrow">ERROR / 404</p>
+      <p class="not-found-code">404</p>
+      <h1 class="not-found-title">这一页，还没有写下。</h1>
+      <p class="page-desc">可能是链接旧了，或者笔记搬了家。回到首页重新翻翻，或者看看全部文章。</p>
+      <div class="empty-actions">
+        <a class="btn btn-primary" href={getRelativeLocaleUrl(locale, "")}>返回首页</a>
+        <a class="btn btn-secondary" href={getRelativeLocaleUrl(locale, "posts/")}>全部文章</a>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Layout>

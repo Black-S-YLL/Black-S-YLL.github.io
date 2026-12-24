@@ -1,0 +1,298 @@
+---
+import { type CollectionEntry, getCollection, render } from "astro:content";
+import PostLayout from "@/layouts/PostLayout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Datetime from "@/components/Datetime.astro";
+import { getPostSlug, getPostUrl } from "@/utils/getPostPaths";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import { slugifyStr } from "@/utils/slugify";
+import config from "@/config";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("posts");
+  const sortedPosts = getSortedPosts(posts);
+
+  return sortedPosts.map((post, index) => ({
+    params: { slug: getPostSlug(post.id, post.filePath) },
+    props: {
+      post,
+      prevPost:
+        index < sortedPosts.length - 1
+          ? {
+              id: sortedPosts[index + 1].id,
+              title: sortedPosts[index + 1].data.title,
+              filePath: sortedPosts[index + 1].filePath,
+            }
+          : null,
+      nextPost:
+        index > 0
+          ? {
+              id: sortedPosts[index - 1].id,
+              title: sortedPosts[index - 1].data.title,
+              filePath: sortedPosts[index - 1].filePath,
+            }
+          : null,
+    },
+  }));
+}
+
+type AdjacentPost = {
+  id: string;
+  title: string;
+  filePath: string | undefined;
+} | null;
+
+type Props = {
+  post: CollectionEntry<"posts">;
+  prevPost: AdjacentPost;
+  nextPost: AdjacentPost;
+};
+
+const { post, prevPost, nextPost } = Astro.props;
+const locale = config.site.lang;
+const {
+  title,
+  displayTitle,
+  description,
+  pubDatetime,
+  modDatetime,
+  tags,
+  category,
+  readingTime,
+  author,
+  canonicalURL,
+} = post.data;
+
+const { Content, headings } = await render(post);
+const tocHeadings = config.features.toc ? headings.filter(h => h.depth === 2) : [];
+const pageUrl = new URL(Astro.url.pathname, config.site.url).href;
+const arrow = "M5 12h14M13 6l6 6-6 6";
+const arrowLeft = "M19 12H5M11 6l-6 6 6 6";
+
+const platforms: Record<string, string> = { x: "X / Twitter", telegram: "Telegram", mail: "邮件" };
+const shareItems = config.shareLinks.map(item => ({
+  href: `${item.url}${item.name === "mail" ? encodeURIComponent(pageUrl).replace(/%2F/g, "%2F") : encodeURIComponent(pageUrl)}`,
+  label: platforms[item.name] ?? item.name,
+  name: item.name,
+}));
+---
+
+<PostLayout
+  title={`${title} | ${config.site.title}`}
+  description={description}
+  canonicalURL={canonicalURL}
+  pubDatetime={pubDatetime}
+  modDatetime={modDatetime}
+  ogImage={config.site.ogImage}
+>
+  <Header />
+  <main id="main-content" class="article-page" data-pagefind-body>
+    <div class="post-shell">
+      <article>
+        <header class="article-head">
+          <nav class="article-crumbs" aria-label="面包屑">
+            <a href="/">首页</a>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <a href="/posts/">文章</a>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <a href={`/tags/${slugifyStr(category ?? "工程笔记")}/`}>{category ?? "工程笔记"}</a>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <span class="crumb-current" aria-current="page">{title}</span>
+          </nav>
+
+          <div class="article-kicker">
+            <span class="category-pill">{category ?? "工程笔记"}</span>
+            <span>{readingTime ?? 3} 分钟阅读</span>
+          </div>
+
+          <h1 class="article-title" data-pagefind-meta="title">{displayTitle ?? title}</h1>
+          <p class="article-deck">{description}</p>
+
+          <div class="article-meta">
+            <span class="avatar meta-avatar" aria-hidden="true">磊</span>
+            <span class="meta-author-block">
+              <strong>{author}</strong>
+              <span>主笔 · 维护者</span>
+            </span>
+            <span class="meta-dot" aria-hidden="true"></span>
+            <span class="article-meta-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg>
+              <Datetime pubDatetime={pubDatetime} modDatetime={modDatetime} size="lg" />
+            </span>
+            <span class="meta-dot" aria-hidden="true"></span>
+            <span class="article-meta-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+              约 {readingTime ?? 3} 分钟
+            </span>
+          </div>
+
+          <div class="article-tags-row">
+            <span class="article-tags-label">TAGS</span>
+            {tags.map(tag => <a class="tag-link" href={`/tags/${slugifyStr(tag)}/`}><span class="hash">#</span>{tag}</a>)}
+          </div>
+        </header>
+
+        <div class="post-body">
+          {
+            tocHeadings.length > 2 && (
+              <aside class="toc-side" aria-label="文章目录">
+                <nav>
+                  <div class="toc-label">ON THIS PAGE</div>
+                  <ol>
+                    {tocHeadings.map(h => (
+                      <li><a href={`#${h.slug}`}>{h.text}</a></li>
+                    ))}
+                  </ol>
+                </nav>
+              </aside>
+            )
+          }
+          <div id="article" class="app-prose">
+            <Content />
+          </div>
+        </div>
+      </article>
+
+      <footer>
+        <div class="post-end">
+          <div class="post-end-card">
+            <span class="avatar" aria-hidden="true">磊</span>
+            <div class="post-end-copy">
+              <strong>磊总 · 黑石笔记</strong>
+              <p>记录亲手验证过的系统、工具与判断。只写经得起复查的过程和结论。</p>
+            </div>
+            <span class="post-end-mark">END_OF_NOTE</span>
+          </div>
+
+          <div class="share-block">
+            <span class="share-label">如果这篇笔记对你有用，可以分享给同样在做工程的人。</span>
+            <div class="share-links">
+              {shareItems.map(item => (
+                <a class="share-link" href={item.href} target="_blank" rel="noopener noreferrer" aria-label={`分享到 ${item.label}`}>
+                  {item.name === "x" && <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z"></path></svg>}
+                  {item.name === "telegram" && <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.2 19 19.4c-.2 1-.9 1.2-1.8.7l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-4.9 8.8-8c.4-.3-.1-.5-.6-.2L6.5 13.1l-4.8-1.5c-1-.3-1-1 .2-1.5L20.5 3.1c.9-.3 1.6.2 1.4 1.1Z"></path></svg>}
+                  {item.name === "mail" && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>}
+                  {item.label}
+                </a>
+              ))}
+              <button type="button" class="share-link" data-copy-url data-copied="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2-2a5 5 0 0 0-7.07-7.07l-1.2 1.2"></path><path d="M14 11a5 5 0 0 0-7.07 0l-2 2a5 5 0 0 0 7.07 7.07l1.2-1.2"></path></svg>
+                <span>复制链接</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <nav class="adjacent-nav" aria-label="相邻文章">
+          {prevPost && (
+            <a class="adjacent-card is-prev" href={getPostUrl(prevPost.id, prevPost.filePath, locale)}>
+              <span class="direction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={arrowLeft}></path></svg> 上一篇</span>
+              <span class="adj-title">{prevPost.title}</span>
+            </a>
+          )}
+          {nextPost && (
+            <a class="adjacent-card is-next" href={getPostUrl(nextPost.id, nextPost.filePath, locale)}>
+              <span class="direction">下一篇 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={arrow}></path></svg></span>
+              <span class="adj-title">{nextPost.title}</span>
+            </a>
+          )}
+        </nav>
+      </footer>
+    </div>
+  </main>
+  <Footer />
+</PostLayout>
+
+<script>
+  let articleCleanup: (() => void) | undefined;
+
+  function initArticle() {
+    articleCleanup?.();
+    const article = document.getElementById("article");
+    const main = document.getElementById("main-content");
+    if (!article || !main) { articleCleanup = undefined; return; }
+
+    const progress = document.createElement("div");
+    progress.className = "progress-container";
+    progress.setAttribute("aria-hidden", "true");
+    const bar = document.createElement("div");
+    bar.className = "progress-bar";
+    progress.appendChild(bar);
+    document.body.appendChild(progress);
+
+    const onScroll = () => {
+      const root = document.documentElement;
+      const max = root.scrollHeight - root.clientHeight;
+      const pct = max > 0 ? Math.min(100, Math.max(0, (root.scrollTop / max) * 100)) : 0;
+      bar.style.width = `${pct}%`;
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    onScroll();
+
+    const copyText = async (text: string) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand("copy");
+        area.remove();
+        return ok;
+      }
+    };
+
+    article.querySelectorAll<HTMLElement>("pre.astro-code").forEach(pre => {
+      if (pre.dataset.copyReady) return;
+      pre.dataset.copyReady = "true";
+      pre.tabIndex = 0;
+      const wrap = document.createElement("div");
+      wrap.className = "code-wrap";
+      pre.parentNode?.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "copy-code";
+      button.setAttribute("aria-label", "复制代码");
+      button.innerHTML = "<span>复制</span>";
+      button.addEventListener("click", async () => {
+        const ok = await copyText(pre.querySelector("code")?.innerText ?? pre.innerText);
+        button.classList.toggle("copied", ok);
+        button.querySelector("span")!.textContent = ok ? "已复制" : "复制失败";
+        setTimeout(() => {
+          button.classList.remove("copied");
+          button.querySelector("span")!.textContent = "复制";
+        }, 1600);
+      });
+      pre.appendChild(button);
+    });
+
+    const copyLink = main.querySelector<HTMLButtonElement>("[data-copy-url]");
+    const onCopyLink = async () => {
+      if (!copyLink) return;
+      const ok = await copyText(location.href.split("#")[0]);
+      const label = copyLink.querySelector("span")!;
+      label.textContent = ok ? "链接已复制" : "复制失败";
+      copyLink.dataset.copied = String(ok);
+      setTimeout(() => { label.textContent = "复制链接"; copyLink.dataset.copied = "false"; }, 1800);
+    };
+    copyLink?.addEventListener("click", onCopyLink);
+
+    articleCleanup = () => {
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
+      copyLink?.removeEventListener("click", onCopyLink);
+      progress.remove();
+      articleCleanup = undefined;
+    };
+  }
+
+  document.addEventListener("astro:page-load", initArticle);
+  document.addEventListener("astro:before-swap", () => articleCleanup?.());
+</script>
